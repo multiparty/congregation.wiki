@@ -9,4 +9,4 @@ using the library.
 - [[Datasets]]
 - [[Queries]]
 - [[Workflows]]
-- [[Config]]
+- [[Configuration]]
