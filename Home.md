@@ -5,4 +5,4 @@ most technical & architectural questions about this system
 are addressed in the paper, this wiki will focus mainly on
 using the library.
 
-- [[Installlation]]
+- [[Installation]]
