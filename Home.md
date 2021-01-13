@@ -6,3 +6,6 @@ are addressed in the paper, this wiki will focus mainly on
 using the library.
 
 - [[Installation]]
+- [[Datasets]]
+- [[Queries]]
+- [[Workflows]]
