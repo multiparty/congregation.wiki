@@ -53,6 +53,7 @@ returns a single node object.
         * Sum ("sum")
         * Mean ("mean")
         * Standard deviation ("std_dev")
+        * Variance ("variance")
     * agg_out_col_name: (optional) The name of the output aggregation column. \
       If this argument is left blank, the column being aggregated over will retain \
       its original name.
