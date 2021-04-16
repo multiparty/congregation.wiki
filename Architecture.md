@@ -1,11 +1,9 @@
 # Architecture
 
-This document serves as a high-level illustration of the major \
+This document aims to serve as a high-level illustration of the major \
 components of congregation, and a helpful guide to anyone looking \
-to contribute to the project. \
-
-The following modules are the major parts of the system, which will \
-be described in more detail below: 
+to contribute to the project. To that end, each of the following core \
+modules will be described in more detail below:
 - lang
 - dag
 - comp
@@ -15,22 +13,27 @@ be described in more detail below:
 - assemble
 
 
-
 ## lang 
 (`congregation/lang/*`)
 
-Lang is a SQL-like frontend which is the user-facing component of \
-congregation. It contains all the relational functions that a user \
-is able to use to build workflows. For documentation regarding particular \
-queries, refer to the [[Queries]] page.
+`lang` is an SQL-like frontend which is the user-facing component of \
+congregation, and contains all the relational functions that a user is able \
+to use when building workflows. From a user's perspective, each function\
+in the `lang` module represents a single SQL query which takes some \
+input data, performs an operation on it, and produces some output. From \
+a developer's perspective, however, each query returns a *Node* object, \
+which is then passed to other queries in order to construct a DAG object, \
+which will be discussed in the next section.
+
 
 ## dag
 (`congregation/dag/*`)
     
-This module is invoked by the frontend, in order to construct the directed \
-acyclic graph (dag) which is ingested by the compiler. It contains both \
-the high-level *Dag* class, and the various *Node* classes that can be composed \
-to form a *Dag* object. For example, consider the following workflow:
+This module is invoked by the frontend in order to construct a directed \
+acyclic graph (DAG), which is ingested by the compiler. It contains both \
+the high-level *Dag* class, and the various *Node* classes which can be \
+chained together to form a *Dag* object. For example, consider the following \
+workflow:
 
 ```python
 from congregation import create_column, lang
@@ -58,24 +61,69 @@ mult = lang.multiply(agg, "mult", "a", [7])
 lang.collect(mult, {1, 2, 3})
 ```
 
-Here we have 3 input datasets `rel_one`, `rel_two`, and `rel_three`, owned \
-by parties `1`, `2`, and `3`, respectively. First, the three datasets are \
+Here we have 3 input datasets `rel_one`, `rel_two`, and `rel_three`, \
+owned by parties `1`, `2`, and `3`, respectively. First, the three datasets are \
 vertically concatenated. Then, a sum aggregation over column `a` and keyed \
 on column `b` is applied, followed by a multiplication of the values in column \
-`a` by the a scalar (`7`) before being returned to the input parties. From this \
-sequence of operations, congregation would construct the following Dag:
+`a` by a scalar (`7`) before being returned to the input parties. From this \
+sequence of operations, congregation would construct a Dag object equivalent \
+to the following:
   
 ![DAG](images/dag0.png)
 
 Each node in this Dag represents an operation to be applied on an input relation, \
-and each vertex corresponds to some output relation. Thus, the vertices are tagged \
-according to the relation names passed to the operations in the code above.
+and each vertex corresponds to some output relation. For congregation (and more \
+generally, relational) workflows, a *relation* is just a two-dimensional array of values. \
+In the above image, each node can be thought of as receiving an input relation and \
+performing some operation on it, which produces some output relation. Thus, the \
+vertices in the image are named according to the names given to the relations in the \
+workflow code.
+
 
 ## comp
 (`congregation/comp/*`)
 
-Congregation determines which optimizations are possible for a given workflow \
-by reasoning about the structure of it's corresponding Dag. 
+Congregation determines which optimizations are possible for a given workflow by \
+reasoning about the structure of it's corresponding Dag. The `comp` module is \
+responsible both for executing these optimizations and inserting various internal \
+operator nodes that are used by the `part` and `codegen` modules later on. 
+
+### comp - optimizations
+
+In the example above, it would be possible for each input party to perform a local \
+aggregation over their own data before submitting it to MPC. This could result in a \
+considerable speedup, since there would be much less computation done under MPC if \
+any of the input datasets were large. The first phase of the `comp` module (named \
+PushDown, at `comp/push_down.py`) would identify this possibility, and restructure \
+the Dag object accordingly, yielding the following:
+
+![Optimized DAG](images/optimized-dag.png)
+
+In the above image, we see that the aggregation which was previously singular has now \
+been split across the concat node into two distinct aggregations -- one computed locally \
+before any MPC has been done, and one after the input datasets have been combined. Similar \
+optimizations are performed for other operators where appropriate during this phase.
+
+After the PushDown phase, where congregation sought to push the upper MPC boundary downwards \
+within the Dag, congregation will try to push the lower MPC boundary upwards using a similar \
+logic. In the example above, the output relation of the `aggregate_mpc` node is passed to a \
+`multiply` operator. Since the outputs of a multiplication are reversible (i.e. - if you know \
+both the outputs and the number they were multiplied by, you can infer the input), congregation \
+will rewrite the trust relations for that node so that it will be computed outside of MPC by \
+each compute party individually.
+
+### comp - internal nodes
+
+There are several compiler phases related to inserting internal nodes into the Dag. The first \
+two such phases, InsertCloseOps and InsertOpenOps, just insert Close and Open nodes into the \
+Dag to serve as signposts for the `part` module, which is responsible for splitting the Dag into \
+discrete local and MPC workflows. The next two phases, InsertReadOps and InsertStoreOps, just \
+create operators for file I/O operations. Using the same workflow as an example, these four phases \
+together would yield the following:
+
+![Internal Operators](images/internal-operators.png)
+
+This completed dag is then passed to the `part` module to be partitioned.
 
 
 ## part
