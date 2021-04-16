@@ -73,10 +73,10 @@ to the following:
 
 Each node in this Dag represents an operation to be applied on an input relation, \
 and each vertex corresponds to some output relation. For congregation (and more \
-generally, relational) workflows, a *relation* is just a two-dimensional array of values. \
-In the above image, each node can be thought of as receiving an input relation and \
-performing some operation on it, which produces some output relation. Thus, the \
-vertices in the image are named according to the names given to the relations in the \
+generally, relational) workflows, a *relation* is just a two-dimensional array of values, \
+like a CSV file. In the above image, each node can be thought of as receiving an input \
+relation and performing some operation on it, which produces some output relation. Thus, \
+the vertices in the image are named according to the names given to the relations in the \
 workflow code.
 
 
@@ -121,18 +121,51 @@ discrete local and MPC workflows. The next two phases, InsertReadOps and InsertS
 create operators for file I/O operations. Using the same workflow as an example, these four phases \
 together would yield the following:
 
-![Internal Operators](images/internal-operators.png)
+![Internal Operators](images/internal-nodes.png)
 
-This completed dag is then passed to the `part` module to be partitioned.
+This completed dag is then passed to the `part` module to be partitioned, which will be described \
+in the next section. The state of the input Dag across the compiler phases is included below for \
+reference:
+
+![Compiled DAG](images/compiler-all.png)
 
 
 ## part
+(`congregation/part/*`)
+
+The `part` module is responsible for transforming the compiled Dag into a list of discrete Dags \
+that each represent some local or MPC computation. The partitioning algorithm currently used is \
+really simple -- it just traverses the Dag and looks for `Open` and `Close` nodes, and returns \
+all the Dags that result from cutting vertices at those points. So, the final Dag from the graph \
+above would result in the following partitions:
+
+### initial local work
+
+![Local Work 0](images/local-part-0.png)
+
+Note that each of the three Dags in the above diagram represent some work that will be done by \
+a single compute party. 
+
+### shared mpc work
+
+![MPC Work 0](images/mpc-part-0.png)
+
+### final local work
+
+![Local Work 1](images/local-part-1.png)
+
+Now each partition represents a single job, which is part of the larger workflow. Next, the \
+`codegen` module will ingest each job and transform it into actual files that can be dispatched \
+by the compute parties.
 
 
 ## codegen
+(`congregation/codegen/*`)
 
 
 ## dispatch
+(`congregation/dispatch/*`)
 
 
 ## assemble
+(`congregation/assemble/*`)
