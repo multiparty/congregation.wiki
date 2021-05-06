@@ -154,17 +154,53 @@ a single compute party.
 
 ![Local Work 1](images/local-part-1.png)
 
-Now each partition represents a single job, which is part of the larger workflow. Next, the \
-`codegen` module will ingest each job and transform it into actual files that can be dispatched \
-by the compute parties.
+Now each partition represents a single job, which is part of the larger workflow. More specifically, \
+`part` would generate the following list for the above workflow:
+
+```python
+partition = [
+    (local_0, "python"), 
+    (local_1, "python"),
+    (local_2, "python"),
+    (mpc_0, "jiff"),
+    (local_3, "python")
+]
+```
+
+Next, the `codegen` module will iterate over this list, and transform each into actual files that can \
+be dispatched by the compute parties.
 
 
 ## codegen
 (`congregation/codegen/*`)
 
+The `codegen` module's responsibility is to generate code for specific `(Dag, Backend)` pairs. This \
+module is designed to be pluggable, so that new backends can be easily added. To write a new backend, \
+one would simply add another directory to the `codegen` module as follows:
+
+```shell
+|- codegen
+  - codegen.py
+  |- jiff
+  |- python
+  |- <your new backend here>
+```
+
+The new backend class could then be defined there as a subclass of `Codegen`. Once the methods from \
+the `Codegen` class were filled out in that subclass, the new backend would be ready to use with the \
+congregation system.
+
 
 ## dispatch
 (`congregation/dispatch/*`)
+
+The `dispatch` module is responsible for taking `Job` objects and running the code that they refer to. \
+`Job` objects are just simple wrappers that point to a directory of code, store information about which \
+PIDs should run it, and any backend-specific metadata that might be needed for a particular job. For networked \
+jobs (e.g. Jiff jobs), the dispatch module runs synchronization protocols (using functionality provided by \
+the `net` module) to ensure that parties wait to launch until they're all ready, or until a Jiff server is \
+available (if a compute party is also running the Jiff server). Developers are also free to write custom \
+protocols using the building blocks provided by the `net` module.
 
 
 ## assemble
