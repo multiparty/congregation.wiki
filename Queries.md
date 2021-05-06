@@ -7,25 +7,40 @@ node (operation), and an output relation, which represents the data after the op
 performed. Therefore, each query (excepting a few special ones) takes one or more input nodes, and \
 returns a single node object.
 
+Each query documented below will be formatted as follows:
+
+    - Method signature
+    - Query description
+    - A list of query parameter descriptions
+
 
 * create( \
   &nbsp;&nbsp; name: < str >, \
   &nbsp;&nbsp; columns: < list >, \
-  &nbsp;&nbsp; stored_with: < set > \
+  &nbsp;&nbsp; stored_with: < set >, \
+  &nbsp;&nbsp; input_path: < str >
   )
     * **Description**: Each dataset to be used in a workflow must be instantiated \
       by a call to `create()`. It is analogous to the SQL `USE` command.
 
 
-    * name: The name of the output relation on this node. For create nodes, \
-      this will also correspond to the name of the file on you local filesystem \ 
+    * name: The name of the output relation on this node. For create nodes, 
+      this will also correspond to the name of the file on your local filesystem 
       (omit the .csv extension).
     * columns: A list of column objects. 
-    * stored_with: the party or parties that store this data. Note that a \
-      stored_with set of a single party indicates that the input data is \
-      in plaintext form, while a multi-element stored_with set indicates \
+    * stored_with: The party or parties that store this data. Note that a 
+      stored_with set of a single party indicates that the input data is 
+      in plaintext form, while a multi-element stored_with set indicates 
       that the input data is secret shared across the given parties. 
-      
+    * input_path: An optional argument to indicate a file path to the input 
+      file which corresponds to this dataset. If not input_path argument is 
+      supplied, congregation will resolve this filepath by concatenating the 
+      general.data_path value (from the configuration file) with the `name` 
+      value passed to create(). Thus, if your general.data_path was set as 
+      `/tmp/data/`, and the `name` value to this function was 'in1', congregation 
+      would resolve the path to this dataset as '/tmp/data/in1.csv' (if no input_path 
+      argument was supplied.
+
 
 * aggregate( \
   &nbsp;&nbsp; input_op_node: < Node >, \
@@ -45,17 +60,17 @@ returns a single node object.
 
     * input_op_node: Input node.
     * name: The name of the output relation on this node.
-    * group_col_names: Either a list of columns to be grouped in this relation, \
+    * group_col_names: Either a list of columns to be grouped in this relation, 
       or None if only a simple (non-keyed) aggregation is being performed. 
     * agg_col_name: Name of the column which is being aggregated over
-    * agg_type: The type of aggregation to be performed. Currently, the following \
+    * agg_type: The type of aggregation to be performed. Currently, the following 
       aggregation types are supported:
         * Sum ("sum")
         * Mean ("mean")
         * Standard deviation ("std_dev")
         * Variance ("variance")
-    * agg_out_col_name: (optional) The name of the output aggregation column. \
-      If this argument is left blank, the column being aggregated over will retain \
+    * agg_out_col_name: (optional) The name of the output aggregation column. 
+      If this argument is left blank, the column being aggregated over will retain 
       its original name.
       
 
@@ -72,9 +87,9 @@ returns a single node object.
 
     * input_op_node: Input node.
     * name: The name of the output relation on this node.
-    * group_col_names: Either a list of columns to be grouped in this relation, \
-      or None if only a simple (non-keyed) aggregation is being performed. Note \
-      that for this operator, a non-keyed aggregation amounts to a simple row \
+    * group_col_names: Either a list of columns to be grouped in this relation, 
+      or None if only a simple (non-keyed) aggregation is being performed. Note 
+      that for this operator, a non-keyed aggregation amounts to a simple row 
       count of the input relation.
       
 
