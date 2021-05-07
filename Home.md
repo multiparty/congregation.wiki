@@ -13,5 +13,6 @@ this guide will focus mainly on using the library.
 - [[Architecture]]  
 - [[Datasets]]
 - [[Queries]]
+- [[Examples]]  
 - [[Workflows]]
 - [[Configuration]]
