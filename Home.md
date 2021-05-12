@@ -10,6 +10,7 @@ are already addressed in the [paper](https://arxiv.org/abs/1902.06288),
 this guide will focus mainly on using the library.
 
 - [[Installation]]
+    * How to configure a UNIX-like environment to run congregation.
 - [[Architecture]]  
 - [[Datasets]]
 - [[Queries]]

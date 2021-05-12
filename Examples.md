@@ -384,3 +384,70 @@ outputs:
     5
 """
 ```
+
+
+### join
+
+The `join()` function performs a standard join over specified columns from two input relations:
+
+```python
+j = join(input_a, input_c, "joined", ["b", "c"], ["h", "i"])
+
+"""
+outputs:
+
+    b,c,a,g
+    2,3,1,1
+    5,6,4,4
+    2,3,1,1
+"""
+
+```
+
+
+### concat
+
+The `concat()` function produces a vertically concatenated relation from a list of input relations:
+
+```python
+c = concat([input_a, input_b, input_c], "concatenated")
+
+"""
+outputs:
+    a,b,c
+    1,2,3
+    4,5,6
+    1,2,3
+    7,8,9
+    2,4,5
+    4,5,6
+    2,3,4
+    1,3,4
+    2,5,6
+    7,3,4
+    1,2,3
+    1,2,4
+    7,9,2
+    7,9,2
+    4,5,6
+"""
+
+# can also optionally rename columns in output relation
+c = concat([input_a, input_b], "concatenated", ["j", "k", "l"])
+
+"""
+outputs:
+
+    j,k,l
+    1,2,3
+    4,5,6
+    1,2,3
+    7,8,9
+    2,4,5
+    4,5,6
+    2,3,4
+    1,3,4
+    2,5,6
+    7,3,4
+"""
+```
