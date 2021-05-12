@@ -10,6 +10,7 @@ modules will be described in more detail below:
 - part
 - codegen
 - dispatch
+- net  
 - assemble
 
 
@@ -23,7 +24,8 @@ in the `lang` module represents a single SQL query which takes some \
 input data, performs an operation on it, and produces some output. From \
 a developer's perspective, however, each query returns a *Node* object, \
 which is then passed to other queries in order to construct a DAG object, \
-which will be discussed in the next section.
+which will be discussed in the next section. For documentation on the various \
+queries available, refer to the [[Queries]] and [[Examples]] sections.
 
 
 ## dag
@@ -202,6 +204,39 @@ the `net` module) to ensure that parties wait to launch until they're all ready,
 available (if a compute party is also running the Jiff server). Developers are also free to write custom \
 protocols using the building blocks provided by the `net` module.
 
+Like the `codegen` module, each compute backend requires its own dedicated `Dispatcher` class. Adding a new \
+dispatcher would be identical to the `codegen` example above:
+
+```shell
+|- dispatch
+  - dispatcher.py
+  |- jiff.py
+  |- python.py
+  |- <your new dispatcher here>
+```
+
+
+## net
+(`congregation/net/*`)
+
+The `net` module interfaces with the various `Dispatcher` types via the `Peer` class (`net.peer.Peer`). This \
+class contains methods for sending message types that serve as building blocks for more complicated protocols. \
+Existing message types are defined at `net/messages/*`, and this list can be easily extended by a developer for \
+needs that might arise with a new compute backend. Note, though, that any new message types added must be accompanied \
+by a specific handler method for each (defined at `net/handler.py`).
+
 
 ## assemble
 (`congregation/assemble/*`)
+
+In addition to providing a singular entrypoint for launching congregation workflows (`Assemble.generate_and_dispatch()`), \
+the `assemble` module is written so as to separate the various protocol steps into individual pieces, allowing a \
+developer to call each step individually while debugging a particular workflow or testing changes. Looking at the \
+methods themselves, each module described above is referenced accordingly:
+
+    * compile()
+    * partition()
+    * generate_code()
+    * generate_jobs()
+    * setup_peer()
+    * dispatch_jobs()

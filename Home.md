@@ -12,8 +12,14 @@ this guide will focus mainly on using the library.
 - [[Installation]]
     * How to configure a UNIX-like environment to run congregation.
 - [[Architecture]]  
+    * A brief overview of congregation's core modules.
 - [[Datasets]]
+    * Details column and relation level annotations for congregation workflows.
 - [[Queries]]
+    * Method signatures for congregation queries.
 - [[Examples]]  
+    * Input and output examples for each query.
 - [[Workflows]]
+    * How to construct congregation workflows.
 - [[Configuration]]
+    * How to configure congregation workflows.
