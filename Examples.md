@@ -154,6 +154,26 @@ outputs:
 """
 ```
 
+### all_stats
+
+The `all_stats()` function produces 17 output columns, each representing one statistical operation from \
+the following: sum, mean, variance, standard deviation, min/max/median, deciles (1-9), and row count.
+
+
+```python
+# ungrouped
+c = concat([input_a, input_b, input_c], "concatenated")
+a = all_stats(c, "all_stats", [], "b")
+
+
+"""
+outputs: 
+
+    __SUM__,__MEAN__,__VARIANCE__,__STD_DEV__,__MIN__,__MAX__,__MEDIAN__,__1_DECILE__,__2_DECILE__,__3_DECILE__,__4_DECILE__,__5_DECILE__,__6_DECILE__,__7_DECILE__,__8_DECILE__,__9_DECILE__,__COUNT__
+    67,4,9,3,2,9,4,2,2,3,3,4,5,5,8,9,15
+"""
+```
+
 
 ### project
 

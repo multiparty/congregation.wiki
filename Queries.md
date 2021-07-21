@@ -72,7 +72,45 @@ Each query documented below will be formatted as follows:
     * agg_out_col_name: (optional) The name of the output aggregation column. \
       If this argument is left blank, the column being aggregated over will retain \
       its original name.
+
+
+* min_max_median( \
+  &nbsp;&nbsp; input_op_node: < Node >, \
+  &nbsp;&nbsp; name: < str >, \
+  &nbsp;&nbsp; group_col_names: < list, None >, \
+  &nbsp;&nbsp; target_col_name: < str >, \
+  )
+  
+    * **Description**: Outputs the minimum, maximum, and median values of the column \
+      with name `target_col_name`. Note that `group_col_names` here is a placeholder and \
+      not currently available for MPC workflows. 
+ 
+
+    * input_op_node: Input node.
+    * name: The name of the output relation on this node.
+    * group_col_names: Either a list of columns to be grouped in this relation, \
+        or None if only a simple (non-keyed) aggregation is being performed. \
+    * target_col_name: Name of the column which is being aggregated over.
       
+      
+* deciles( \
+  &nbsp;&nbsp; input_op_node: < Node >, \
+  &nbsp;&nbsp; name: < str >, \
+  &nbsp;&nbsp; group_col_names: < list, None >, \
+  &nbsp;&nbsp; target_col_name: < str >, \  
+  )
+  
+    * **Description**: Outputs the 1...9-decile values of the column with name \
+      `target_col_name`. Note that `group_col_names` here is a placeholder and \
+      not currently available for MPC workflows.
+
+
+    * input_op_node: Input node.
+    * name: The name of the output relation on this node.
+    * group_col_names: Either a list of columns to be grouped in this relation, \
+    or None if only a simple (non-keyed) aggregation is being performed. \
+    * target_col_name: Name of the column which is being aggregated over.
+
 
 * aggregate_count( \
   &nbsp;&nbsp; input_op_node: < Node >, \
@@ -91,6 +129,26 @@ Each query documented below will be formatted as follows:
       or None if only a simple (non-keyed) aggregation is being performed. Note \
       that for this operator, a non-keyed aggregation amounts to a simple row \
       count of the input relation.
+
+
+* all_stats( \
+  &nbsp;&nbsp; input_op_node: < Node >, \
+  &nbsp;&nbsp; name: < str >, \
+  &nbsp;&nbsp; group_col_names: < list, None >, \
+  &nbsp;&nbsp; target_col_name: < str >, \  
+  )
+
+    * **Description**: Outputs all statistical operators (sum, mean, variance, standard \
+      deviation, min/max/median, deciles, row count) as part of a single relation. Note \
+      that `group_col_names` here is a placeholder and not currently available for MPC \
+      workflows.
+
+
+    * input_op_node: Input node.
+    * name: The name of the output relation on this node.
+    * group_col_names: Either a list of columns to be grouped in this relation, \
+    or None if only a simple (non-keyed) aggregation is being performed. \
+    * target_col_name: Name of the column which is being aggregated over.
       
 
 * project( \
